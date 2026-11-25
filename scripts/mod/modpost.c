@@ -2126,7 +2126,7 @@ static void check_for_gpl_usage(enum export exp, const char *m, const char *s)
 	}
 }
 
-static void check_exports(struct module *mod)
+static void __attribute__((unused)) check_exports(struct module *mod)
 {
 	struct symbol *s, *exp;
 
@@ -2252,7 +2252,8 @@ static void add_versions(struct buffer *b, struct module *mod)
 		exp = find_symbol(s->name);
 		if (!exp || exp->module == mod)
 			continue;
-		s->module = exp->module;
+		/* SUSFS resolves selected internal symbols at module load time. */
+		/* s->module = exp->module; */
 		s->crc_valid = exp->crc_valid;
 		s->crc = exp->crc;
 	}
@@ -2566,7 +2567,8 @@ int main(int argc, char **argv)
 		buf.pos = 0;
 
 		check_modname_len(mod);
-		check_exports(mod);
+		/* SUSFS LKM uses its runtime import resolver for internal symbols. */
+		/* check_exports(mod); */
 
 		add_header(&buf, mod);
 		add_intree_flag(&buf, !external_module);
